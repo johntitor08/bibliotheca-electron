@@ -1,0 +1,299 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <title>Bibliotheca — Kurulum</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@300;400;600;700&family=Outfit:wght@300;400;500;600&display=swap" rel="stylesheet">
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --bg:     #0d0c0a;
+      --bg2:    #161513;
+      --bg3:    #1e1c19;
+      --border: rgba(245,240,232,.1);
+      --text:   #f0ebe3;
+      --text2:  #9a9284;
+      --amber:  #c9913a;
+      --amber2: #e8b86a;
+      --red:    #c45f5f;
+      --green:  #5a9e7a;
+    }
+    html, body { height: 100%; background: var(--bg); color: var(--text); font-family: 'Outfit', sans-serif; overflow: hidden; }
+
+    /* titlebar */
+    #titlebar {
+      height: 40px;
+      -webkit-app-region: drag;
+      display: flex;
+      align-items: center;
+      padding: 0 16px;
+      gap: 8px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg2);
+    }
+    .wb { -webkit-app-region: no-drag; width: 13px; height: 13px; border-radius: 50%; border: none; cursor: pointer; }
+    #wc { background: #ff5f57; }
+    #wm { background: #febc2e; }
+    #wx { background: #28c840; }
+
+    /* layout */
+    .wrap {
+      height: calc(100vh - 40px);
+      overflow-y: auto;
+      display: flex;
+      align-items: flex-start;
+      justify-content: center;
+      padding: 24px;
+    }
+    .card {
+      width: 100%;
+      max-width: 520px;
+      background: var(--bg2);
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 32px 36px;
+      box-shadow: 0 24px 80px rgba(0,0,0,.6);
+      margin: auto 0;
+    }
+    .logo {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 28px;
+      font-weight: 700;
+      color: var(--amber);
+      margin-bottom: 2px;
+    }
+    .sub {
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 20px;
+    }
+
+    h2 {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 18px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    h2 .dot { width: 6px; height: 6px; border-radius: 50%; background: var(--amber); }
+
+    .field { margin-bottom: 10px; }
+    label { display: block; font-size: 11px; color: var(--text2); margin-bottom: 5px; letter-spacing: .06em; text-transform: uppercase; }
+    input {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'Outfit', sans-serif;
+      font-size: 13px;
+      padding: 10px 14px;
+      outline: none;
+      transition: border-color .15s;
+    }
+    input:focus { border-color: var(--amber); }
+    input::placeholder { color: #3a3830; }
+
+    .paste-area {
+      margin-bottom: 12px;
+    }
+    .paste-label {
+      font-size: 12px;
+      color: var(--text2);
+      margin-bottom: 6px;
+    }
+    textarea#pasteInput {
+      width: 100%;
+      background: var(--bg3);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      color: var(--text);
+      font-family: 'JetBrains Mono', 'Courier New', monospace;
+      font-size: 11px;
+      padding: 8px 12px;
+      outline: none;
+      resize: vertical;
+      min-height: 64px;
+      transition: border-color .15s;
+    }
+    textarea#pasteInput:focus { border-color: var(--amber); }
+
+    .divider {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin: 12px 0;
+      color: var(--text2);
+      font-size: 12px;
+    }
+    .divider::before, .divider::after {
+      content: '';
+      flex: 1;
+      height: 1px;
+      background: var(--border);
+    }
+
+    .btn-row { display: flex; gap: 10px; margin-top: 16px; }
+    .btn {
+      flex: 1;
+      height: 44px;
+      border-radius: 10px;
+      border: none;
+      font-family: 'Outfit', sans-serif;
+      font-size: 14px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: all .15s;
+    }
+    .btn-primary { background: var(--amber); color: #0d0c0a; }
+    .btn-primary:hover { background: var(--amber2); }
+    .btn-primary:disabled { opacity: .4; cursor: not-allowed; }
+    .btn-ghost { background: transparent; border: 1px solid var(--border); color: var(--text2); }
+    .btn-ghost:hover { border-color: var(--amber); color: var(--amber); }
+
+    #msg {
+      margin-top: 12px;
+      font-size: 12px;
+      min-height: 18px;
+      text-align: center;
+    }
+    .msg-ok  { color: var(--green); }
+    .msg-err { color: var(--red); }
+
+    .hint {
+      font-size: 11px;
+      color: var(--text2);
+      margin-top: 14px;
+      padding: 10px 12px;
+      background: var(--bg3);
+      border-radius: 8px;
+      border-left: 3px solid var(--amber);
+      line-height: 1.6;
+    }
+    .hint a { color: var(--amber); text-decoration: none; }
+  </style>
+</head>
+<body>
+<div id="titlebar">
+  <button class="wb" id="wc"></button>
+  <button class="wb" id="wm"></button>
+  <button class="wb" id="wx"></button>
+</div>
+
+<div class="wrap">
+  <div class="card">
+    <div class="logo">Bibliotheca</div>
+    <div class="sub">Firebase bağlantısını yapılandır</div>
+
+    <!-- Paste JSON -->
+    <div class="paste-area">
+      <div class="paste-label">Firebase Console'dan kopyaladığın config nesnesini yapıştır:</div>
+      <textarea id="pasteInput" placeholder='const firebaseConfig = {
+  apiKey: "...",
+  authDomain: "...",
+  projectId: "...",
+  storageBucket: "...",
+  messagingSenderId: "...",
+  appId: "..."
+};'></textarea>
+      <button class="btn btn-ghost" style="margin-top:8px;width:100%;height:36px;font-size:12px" id="parseBtn">JSON'u Ayrıştır</button>
+    </div>
+
+    <div class="divider">veya elle gir</div>
+
+    <h2><span class="dot"></span> Firebase Yapılandırması</h2>
+
+    <div class="field"><label>API Key</label><input id="apiKey"            placeholder="AIzaSy..." /></div>
+    <div class="field"><label>Auth Domain</label><input id="authDomain"   placeholder="proje-id.firebaseapp.com" /></div>
+    <div class="field"><label>Project ID</label><input id="projectId"     placeholder="proje-id" /></div>
+    <div class="field"><label>Storage Bucket</label><input id="storageBucket" placeholder="proje-id.appspot.com" /></div>
+    <div class="field"><label>Messaging Sender ID</label><input id="messagingSenderId" placeholder="123456789" /></div>
+    <div class="field"><label>App ID</label><input id="appId"             placeholder="1:123...:web:abc..." /></div>
+
+    <div class="btn-row">
+      <button class="btn btn-primary" id="saveBtn">Kaydet ve Başlat</button>
+      <button class="btn btn-ghost"   id="demoBtn">Demo Mod</button>
+    </div>
+    <div id="msg"></div>
+
+    <div class="hint">
+      Firebase Console → Proje Ayarları → Genel → "Uygulamalarınız" bölümünden<br>
+      <b>firebaseConfig</b> nesnesini kopyalayıp yukarıya yapıştırabilirsin.<br>
+      Config <code style="color:var(--amber)">%APPDATA%/bibliotheca/firebase-config.json</code> konumuna kaydedilir.
+    </div>
+  </div>
+</div>
+
+<script>
+  const $ = id => document.getElementById(id);
+  const fields = ['apiKey','authDomain','projectId','storageBucket','messagingSenderId','appId'];
+  const msg = $('msg');
+
+  // Titlebar
+  $('wc').onclick = () => window.electron.close();
+  $('wm').onclick = () => window.electron.minimize();
+  $('wx').onclick = () => window.electron.maximize();
+
+  // Load existing config
+  window.electron.getConfig().then(cfg => {
+    if (!cfg) return;
+    fields.forEach(f => { if (cfg[f]) $(f).value = cfg[f]; });
+  });
+
+  // Parse pasted text — handles Firebase SDK snippet, plain object, or JSON
+  $('parseBtn').onclick = () => {
+    const raw = $('pasteInput').value.trim();
+    if (!raw) return;
+    try {
+      // Extract the { ... } block (ignore import lines etc.)
+      const braceStart = raw.indexOf('{');
+      const braceEnd   = raw.lastIndexOf('}');
+      if (braceStart === -1 || braceEnd === -1) throw new Error('{ } bloğu bulunamadı');
+      let obj = raw.slice(braceStart, braceEnd + 1);
+      // Single quotes → double quotes
+      obj = obj.replace(/'/g, '"');
+      // Unquoted keys → quoted
+      obj = obj.replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":');
+      // Remove trailing commas before } or ]
+      obj = obj.replace(/,([\s\n]*[}\]])/g, '$1');
+      const cfg = JSON.parse(obj);
+      let filled = 0;
+      fields.forEach(f => { if (cfg[f]) { $(f).value = cfg[f]; filled++; } });
+      if (filled === 0) throw new Error('Tanınan alan bulunamadı');
+      msg.className = 'msg-ok';
+      msg.textContent = '✓ ' + filled + ' alan dolduruldu, kontrol edip kaydet.';
+    } catch(e) {
+      msg.className = 'msg-err';
+      msg.textContent = '✗ Ayrıştırılamadı: ' + e.message;
+    }
+  };
+
+  // Save & launch
+  $('saveBtn').onclick = async () => {
+    const cfg = {};
+    let missing = [];
+    fields.forEach(f => {
+      cfg[f] = $(f).value.trim();
+      if (!cfg[f]) missing.push(f);
+    });
+    if (missing.length) {
+      msg.className = 'msg-err';
+      msg.textContent = '✗ Eksik: ' + missing.join(', ');
+      return;
+    }
+    await window.electron.saveConfig(cfg);
+    msg.className = 'msg-ok';
+    msg.textContent = '✓ Kaydedildi, uygulama açılıyor...';
+    setTimeout(() => window.electron.launchApp(), 800);
+  };
+
+  // Demo mode
+  $('demoBtn').onclick = () => {
+    window.electron.saveConfig({ demo: true });
+    window.electron.launchApp();
+  };
+</script>
+</body>
+</html>
