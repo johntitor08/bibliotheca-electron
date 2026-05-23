@@ -247,17 +247,27 @@
     const raw = $('pasteInput').value.trim();
     if (!raw) return;
     try {
-      // Extract the { ... } block (ignore import lines etc.)
-      const braceStart = raw.indexOf('{');
-      const braceEnd   = raw.lastIndexOf('}');
-      if (braceStart === -1 || braceEnd === -1) throw new Error('{ } bloğu bulunamadı');
-      let obj = raw.slice(braceStart, braceEnd + 1);
+      // firebaseConfig = { ... } bloğunu bul
+      // Önce "firebaseConfig = {" veya "= {" veya tek başına "{" ile başlayan kısmı ara
+      let obj = '';
+      const assignMatch = raw.match(/(?:firebaseConfig|const\s+\w+)\s*=\s*(\{[\s\S]*?\})/);
+      if (assignMatch) {
+        obj = assignMatch[1];
+      } else {
+        // Son çare: son { ... } bloğunu al
+        const start = raw.lastIndexOf('const firebaseConfig');
+        const sub = start >= 0 ? raw.slice(start) : raw;
+        const b1 = sub.indexOf('{');
+        const b2 = sub.lastIndexOf('}');
+        if (b1 === -1 || b2 === -1) throw new Error('{ } bloğu bulunamadı');
+        obj = sub.slice(b1, b2 + 1);
+      }
       // Single quotes → double quotes
       obj = obj.replace(/'/g, '"');
-      // Unquoted keys → quoted
-      obj = obj.replace(/([{,]\s*)(\w+)\s*:/g, '$1"$2":');
-      // Remove trailing commas before } or ]
-      obj = obj.replace(/,([\s\n]*[}\]])/g, '$1');
+      // Unquoted keys → quoted (sadece gerçek key:value pattern)
+      obj = obj.replace(/([{,]\s*)([a-zA-Z_]\w*)\s*:/g, '$1"$2":');
+      // Trailing commas
+      obj = obj.replace(/,\s*([}\]])/g, '$1');
       const cfg = JSON.parse(obj);
       let filled = 0;
       fields.forEach(f => { if (cfg[f]) { $(f).value = cfg[f]; filled++; } });
